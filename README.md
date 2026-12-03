@@ -1,3 +1,8 @@
+<p align="center">
+  <img src="Media/celestia/banner.jpg" alt="Celestia" width="100%"/>
+</p>
+<p align="center"><sub>Arte do banner: designer <b>Mikkira</b>.</sub></p>
+
 <h1 align="center">✦ Celestia</h1>
 
 <p align="center">
@@ -34,8 +39,8 @@ Os extras ficam isolados em [`src/Celestia/`](src/Celestia) para ser fácil puxa
 ## 📥 Instalação
 
 ```bash
-# direto do GitHub (troque SEU_USUARIO)
-npm i github:SEU_USUARIO/celestia
+# direto do GitHub
+npm i github:matheussilvacydevs/celestia
 # opcional, para o QR no terminal
 npm i qrcode-terminal
 ```

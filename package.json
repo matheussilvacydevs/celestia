@@ -13,10 +13,10 @@
     "multi-device",
     "interactive-messages"
   ],
-  "homepage": "https://github.com/SEU_USUARIO/celestia#readme",
+  "homepage": "https://github.com/matheussilvacydevs/celestia#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/SEU_USUARIO/celestia.git"
+    "url": "git+https://github.com/matheussilvacydevs/celestia.git"
   },
   "license": "MIT",
   "author": "Celestia contributors",
