@@ -5,4 +5,8 @@
  */
 export * from './interactive'
 export * from './album'
+export * from './sticker-pack'
+export * from './ptt'
+export * from './conexao'
+export * from './lid'
 export { printQRInTerminal } from './qr'

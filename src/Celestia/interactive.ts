@@ -58,6 +58,29 @@ export type CelestiaInteractiveContent = {
 	interactive: CelestiaInteractive
 }
 
+export type CelestiaCarouselCard = {
+	/** imagem ou vídeo do cartão (um dos dois é obrigatório: o app não desenha cartão sem mídia) */
+	image?: WAMediaUpload
+	video?: WAMediaUpload
+	title?: string
+	subtitle?: string
+	/** texto do cartão */
+	text: string
+	footer?: string
+	buttons: CelestiaButton[]
+}
+
+export type CelestiaCarousel = {
+	/** texto acima dos cartões */
+	text?: string
+	footer?: string
+	cards: CelestiaCarouselCard[]
+}
+
+export type CelestiaCarouselContent = {
+	carousel: CelestiaCarousel
+}
+
 const toNativeButton = (button: CelestiaButton): proto.Message.InteractiveMessage.NativeFlowMessage.INativeFlowButton => {
 	switch (button.type) {
 		case undefined:
@@ -157,10 +180,57 @@ export const prepareCelestiaInteractive = async (
 	}
 }
 
+/** Monta o carrossel: vários cartões (mídia + texto + botões) lado a lado. */
+export const prepareCelestiaCarousel = async (
+	content: CelestiaCarousel,
+	prepareMedia: MediaPreparer
+): Promise<proto.IMessage> => {
+	const cards = content.cards || []
+	if (!cards.length) throw new Error('Celestia: "carousel.cards" precisa de pelo menos um cartão')
+	if (cards.length > 10) throw new Error('Celestia: o carrossel aceita no máximo 10 cartões')
+
+	const prontos = await Promise.all(
+		cards.map(async (card, i): Promise<proto.Message.IInteractiveMessage> => {
+			if (!card.image && !card.video) throw new Error(`Celestia: o cartão ${i} do carrossel precisa de image ou video`)
+			if (!Array.isArray(card.buttons) || !card.buttons.length) {
+				throw new Error(`Celestia: o cartão ${i} do carrossel precisa de pelo menos um botão`)
+			}
+
+			const header: proto.Message.InteractiveMessage.IHeader = {
+				title: card.title,
+				subtitle: card.subtitle,
+				hasMediaAttachment: true
+			}
+			if (card.image) header.imageMessage = (await prepareMedia({ image: card.image })).imageMessage
+			else header.videoMessage = (await prepareMedia({ video: card.video! })).videoMessage
+
+			return {
+				header,
+				body: { text: card.text },
+				footer: card.footer ? { text: card.footer } : undefined,
+				nativeFlowMessage: {
+					buttons: card.buttons.map(toNativeButton),
+					messageParamsJson: '',
+					messageVersion: 1
+				}
+			}
+		})
+	)
+
+	return {
+		interactiveMessage: {
+			body: content.text ? { text: content.text } : undefined,
+			footer: content.footer ? { text: content.footer } : undefined,
+			carouselMessage: { cards: prontos, messageVersion: 1 }
+		}
+	}
+}
+
 /** A mensagem precisa do nó `<biz>` para os botões aparecerem? */
 export const needsBizNode = (message: proto.IMessage | null | undefined) =>
 	!!(
 		message?.interactiveMessage?.nativeFlowMessage ||
+		message?.interactiveMessage?.carouselMessage ||
 		message?.buttonsMessage ||
 		message?.listMessage ||
 		message?.templateMessage

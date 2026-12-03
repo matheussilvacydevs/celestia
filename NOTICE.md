@@ -12,5 +12,14 @@ Ideias de recursos extras (botões nativos, álbum, correção de mídia em cana
 [@itsliaaa/baileys](https://github.com/itsliaaa/baileys) (Lia Wynn, MIT).
 O código desses extras na Celestia foi escrito do zero, em `src/Celestia/`.
 
+Também foram estudadas, e reescritas do zero em `src/Celestia/`:
+
+- **Pacote de figurinhas nativo** (`stickerPackMessage`): formato e campos como
+  mapeados pela [@itsliaaa/baileys](https://github.com/itsliaaa/baileys) (Lia Wynn, MIT)
+  e pela Baileys [PR #1561](https://github.com/WhiskeySockets/Baileys/pull/1561) (@jlucaso1).
+- **Carrossel, PTT de qualquer formato, reconexão por motivo, watchdog e LID → número
+  pelo grupo**: ideias vistas na [@systemzero/baileys](https://www.npmjs.com/package/@systemzero/baileys)
+  (MIT) e na @itsliaaa/baileys.
+
 O nome é uma homenagem a Celestia, de Genshin Impact. A Celestia (esta biblioteca)
 não tem nenhuma ligação com a HoYoverse nem com o WhatsApp/Meta.

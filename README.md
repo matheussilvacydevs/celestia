@@ -31,6 +31,11 @@
 | 📰 Mídia em canais (newsletter) corrigida | automático |
 | 📣 `externalAdReply` direto | `{ text, externalAdReply: { ... } }` |
 | ◻️ QR no terminal | `printQRInTerminal: true` + `npm i qrcode-terminal` |
+| 📦 Pacote de figurinhas nativo | `sendMessage(jid, { stickerPack: { name, cover, stickers } })` |
+| 🎠 Carrossel de cartões com botões | `sendMessage(jid, { carousel: { cards } })` |
+| 🎙️ Áudio de voz de qualquer formato | `{ audio, ptt: true }` converte para Opus (precisa de `ffmpeg`) |
+| 🔁 Reconexão certa por motivo + watchdog | `celestiaDisconnectAction(code)`, `startCelestiaWatchdog(sock, ...)` |
+| 🔎 LID → número | `celestiaResolveLidPhone(sock, lid, grupo?)` |
 | 🪐 Alias `makeCelestiaSocket` | igual ao `makeWASocket` |
 
 Todo o resto da Baileys 7 continua igual (grupos, canais, enquetes, eventos, reações, LID, pairing code…).
@@ -157,6 +162,83 @@ await sock.sendMessage(jid, {
 		renderLargerThumbnail: true
 	}
 })
+```
+
+### 📦 Pacote de figurinhas
+
+Chega como um pacote único (o usuário toca e adiciona todas de uma vez). Até 60 figurinhas
+de até 1 MB; WebP 512x512 (estático ou animado). Outros formatos são convertidos se o
+`sharp` estiver instalado.
+
+```ts
+await sock.sendMessage(jid, {
+	stickerPack: {
+		name: 'Meu pacote',
+		publisher: 'Celestia',
+		cover: { url: './capa.png' },
+		stickers: [
+			{ data: { url: './1.webp' }, emojis: ['😂'] },
+			{ data: fs.readFileSync('./2.webp') }
+		]
+	}
+})
+```
+
+O formato `{ cover, stickers, name, publisher }` (sem o `stickerPack`) da @itsliaaa/baileys
+também funciona, para facilitar a migração de bots.
+
+### 🎠 Carrossel
+
+Cada cartão precisa de uma imagem ou vídeo e de pelo menos um botão (mesmos tipos do `interactive`).
+
+```ts
+await sock.sendMessage(jid, {
+	carousel: {
+		text: 'Escolha um plano',
+		cards: [
+			{ image: { url: './a.jpg' }, title: 'Básico', text: 'R$ 10', buttons: [{ id: 'basico', text: 'Quero' }] },
+			{ image: { url: './b.jpg' }, title: 'Pro', text: 'R$ 20', buttons: [{ type: 'url', text: 'Detalhes', url: 'https://exemplo.com' }] }
+		]
+	}
+})
+```
+
+### 🎙️ Áudio de voz de qualquer formato
+
+Com `ptt: true`, um mp3/m4a/wav vira mensagem de voz de verdade (Opus). Precisa do
+`ffmpeg` com `libopus`; sem ele, o áudio vai como veio.
+
+```ts
+await sock.sendMessage(jid, { audio: { url: './musica.mp3' }, ptt: true })
+```
+
+### 🔁 Reconexão e watchdog
+
+```ts
+import { celestiaDisconnectAction, startCelestiaWatchdog } from 'celestia-baileys'
+
+let tentativa = 0
+const conectar = async () => {
+	const sock = makeCelestiaSocket({ auth: state })
+	const pararWatchdog = startCelestiaWatchdog(sock, { onDead: () => conectar() })
+	sock.ev.on('connection.update', ({ connection, lastDisconnect }) => {
+		if (connection === 'open') tentativa = 0
+		if (connection !== 'close') return
+		pararWatchdog()
+		const acao = celestiaDisconnectAction(lastDisconnect?.error?.output?.statusCode, ++tentativa)
+		console.log(acao.reason)
+		if (acao.action === 'reconnect') setTimeout(conectar, acao.delayMs)
+	})
+}
+```
+
+Sessão encerrada, conta em outro lugar e acesso negado param de vez; 515 reconecta na
+hora; 405 espera 1 minuto; as outras quedas esperam 5 s, 10 s, 20 s… até 1 minuto.
+
+### 🔎 LID → número
+
+```ts
+const numero = await celestiaResolveLidPhone(sock, '1234567890@lid', grupoJid) // '5511...@s.whatsapp.net' ou undefined
 ```
 
 ### Mídia, enquete, reação

@@ -1,5 +1,7 @@
 import { Boom } from '@hapi/boom'
-import { prepareCelestiaInteractive } from '../Celestia/interactive'
+import { prepareCelestiaCarousel, prepareCelestiaInteractive } from '../Celestia/interactive'
+import { prepareCelestiaStickerPack } from '../Celestia/sticker-pack'
+import { CELESTIA_PTT_MIMETYPE, celestiaToPtt } from '../Celestia/ptt'
 import { randomBytes } from 'crypto'
 import { promises as fs } from 'fs'
 import { type Transform } from 'stream'
@@ -608,10 +610,28 @@ export const generateWAMessageContent = async (
 				initiatedByMe: true
 			}
 		}
+	} else if (hasNonNullishProperty(message, 'carousel')) {
+		// Celestia: carrossel de cartões com botões
+		m = await prepareCelestiaCarousel(message.carousel, media =>
+			prepareWAMessageMedia(media as AnyMediaMessageContent, options)
+		)
+	} else if (hasNonNullishProperty(message, 'stickerPack')) {
+		// Celestia: pacote de figurinhas nativo
+		m.stickerPackMessage = await prepareCelestiaStickerPack(message.stickerPack, options)
+	} else if (hasNonNullishProperty(message, 'stickers') && hasNonNullishProperty(message, 'cover')) {
+		// Celestia: mesmo pacote, no formato { cover, stickers, name, publisher } da @itsliaaa/baileys
+		m.stickerPackMessage = await prepareCelestiaStickerPack(message, options)
 	} else if (hasNonNullishProperty(message, 'interactive')) {
 		// Celestia: botões, links, copiar, ligar e listas
 		m = await prepareCelestiaInteractive(message.interactive, media =>
 			prepareWAMessageMedia(media as AnyMediaMessageContent, options)
+		)
+	} else if (hasNonNullishProperty(message, 'audio') && hasOptionalProperty(message, 'ptt') && message.ptt) {
+		// Celestia: PTT de qualquer formato (converte para OGG/Opus quando precisa)
+		const ptt = await celestiaToPtt(message.audio, { logger: options.logger, opts: options.options })
+		m = await prepareWAMessageMedia(
+			ptt.opus ? { ...message, audio: ptt.audio, mimetype: CELESTIA_PTT_MIMETYPE } : { ...message, audio: ptt.audio },
+			options
 		)
 	} else {
 		m = await prepareWAMessageMedia(message, options)

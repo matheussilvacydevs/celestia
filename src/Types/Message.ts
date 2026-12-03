@@ -1,5 +1,6 @@
 import type { Readable } from 'stream'
-import type { CelestiaInteractiveContent } from '../Celestia/interactive'
+import type { CelestiaCarouselContent, CelestiaInteractiveContent } from '../Celestia/interactive'
+import type { CelestiaStickerPackCompatContent, CelestiaStickerPackContent } from '../Celestia/sticker-pack'
 import type { URL } from 'url'
 import { proto } from '../../WAProto/index.js'
 import type { MediaType } from '../Defaults'
@@ -287,6 +288,9 @@ export type AnyRegularMessageContent = (
 	| SharePhoneNumber
 	| RequestPhoneNumber
 	| (CelestiaInteractiveContent & Contextable & Mentionable)
+	| (CelestiaCarouselContent & Contextable & Mentionable)
+	| CelestiaStickerPackContent
+	| CelestiaStickerPackCompatContent
 ) &
 	ViewOnce
 
