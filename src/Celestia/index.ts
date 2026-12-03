@@ -1,0 +1,8 @@
+/**
+ * ✦ Celestia
+ * Extras da Celestia por cima da Baileys. Mantidos aqui, separados do núcleo,
+ * para facilitar trazer atualizações da Baileys oficial.
+ */
+export * from './interactive'
+export * from './album'
+export { printQRInTerminal } from './qr'
