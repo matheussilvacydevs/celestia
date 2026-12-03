@@ -36,6 +36,7 @@
 | 🎙️ Áudio de voz de qualquer formato | `{ audio, ptt: true }` converte para Opus (precisa de `ffmpeg`) |
 | 🔁 Reconexão certa por motivo + watchdog | `celestiaDisconnectAction(code)`, `startCelestiaWatchdog(sock, ...)` |
 | 🔎 LID → número | `celestiaResolveLidPhone(sock, lid, grupo?)` |
+| 👁️ Detecção de visualização única | `celestiaViewOnceInfo(msg)` (só detecta; não revela a de terceiros) |
 | 🪐 Alias `makeCelestiaSocket` | igual ao `makeWASocket` |
 
 Todo o resto da Baileys 7 continua igual (grupos, canais, enquetes, eventos, reações, LID, pairing code…).
@@ -240,6 +241,33 @@ hora; 405 espera 1 minuto; as outras quedas esperam 5 s, 10 s, 20 s… até 1 mi
 ```ts
 const numero = await celestiaResolveLidPhone(sock, '1234567890@lid', grupoJid) // '5511...@s.whatsapp.net' ou undefined
 ```
+
+### 👁️ Visualização única (detecção)
+
+A Celestia **detecta** uma mensagem de visualização única, mas **não** revela nem
+reenvia a de outra pessoa — isso serviria para expor quem mandou a mídia pra ser
+vista uma vez. Ela só te diz o que a mensagem é, e você decide a política:
+
+```ts
+import { celestiaViewOnceInfo } from 'celestia-baileys'
+
+const info = celestiaViewOnceInfo(msg) // { isViewOnce, sender?, mediaType? }
+
+// 1) Grupo que não aceita visualização única: apaga (bot precisa ser admin)
+if (info.isViewOnce && grupoBloqueiaViewOnce) {
+	await sock.sendMessage(msg.key.remoteJid, { delete: msg.key })
+}
+
+// 2) Só quem enviou pode salvar a PRÓPRIA mídia
+if (info.isViewOnce && pedidoDeSalvar && quemPediu === info.sender) {
+	const buffer = await downloadMediaMessage(msg, 'buffer', {})
+	// ...devolve pra quem mandou
+}
+```
+
+Ler a própria mídia recebida já é capacidade de qualquer cliente de WhatsApp
+(`downloadMediaMessage`, herdado da Baileys). A Celestia não acrescenta atalho
+para revelar a de terceiros.
 
 ### Mídia, enquete, reação
 

@@ -184,3 +184,38 @@ describe('Celestia: PTT', () => {
 		expect(r).toEqual({ audio: ogg, opus: true })
 	})
 })
+
+import { celestiaIsViewOnce, celestiaViewOnceInfo } from '../../Celestia/view-once'
+
+describe('Celestia: detecção de visualização única', () => {
+	const img = { imageMessage: { url: 'x', mediaKey: new Uint8Array() } }
+
+	it('reconhece view-once (V2) e diz o tipo e o remetente', () => {
+		const msg = {
+			key: { remoteJid: 'g@g.us', participant: '5511@s.whatsapp.net' },
+			message: { viewOnceMessageV2: { message: img } }
+		}
+		expect(celestiaViewOnceInfo(msg)).toEqual({
+			isViewOnce: true,
+			sender: '5511@s.whatsapp.net',
+			mediaType: 'imageMessage'
+		})
+		expect(celestiaIsViewOnce(msg)).toBe(true)
+	})
+
+	it('acha o view-once dentro de um invólucro efêmero', () => {
+		const msg = {
+			key: { remoteJid: '5522@s.whatsapp.net' },
+			message: { ephemeralMessage: { message: { viewOnceMessage: { message: { videoMessage: {} } } } } }
+		}
+		const info = celestiaViewOnceInfo(msg)
+		expect(info.isViewOnce).toBe(true)
+		expect(info.sender).toBe('5522@s.whatsapp.net')
+		expect(info.mediaType).toBe('videoMessage')
+	})
+
+	it('não marca mensagem normal como view-once', () => {
+		expect(celestiaIsViewOnce({ key: { remoteJid: 'x' }, message: img })).toBe(false)
+		expect(celestiaViewOnceInfo({ key: { remoteJid: 'x' }, message: { conversation: 'oi' } }).isViewOnce).toBe(false)
+	})
+})
