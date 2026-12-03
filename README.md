@@ -37,6 +37,8 @@
 | 🔁 Reconexão certa por motivo + watchdog | `celestiaDisconnectAction(code)`, `startCelestiaWatchdog(sock, ...)` |
 | 🔎 LID → número | `celestiaResolveLidPhone(sock, lid, grupo?)` |
 | 👁️ Detecção de visualização única | `celestiaViewOnceInfo(msg)` (só detecta; não revela a de terceiros) |
+| 🙋 Nome e @username | `celestiaGetName(sock, jid)`, `celestiaFetchUsername(sock, jid)` |
+| 🧑‍🎤 Figurinha de avatar | `{ sticker, isAvatar: true }` |
 | 🪐 Alias `makeCelestiaSocket` | igual ao `makeWASocket` |
 
 Todo o resto da Baileys 7 continua igual (grupos, canais, enquetes, eventos, reações, LID, pairing code…).
@@ -268,6 +270,38 @@ if (info.isViewOnce && pedidoDeSalvar && quemPediu === info.sender) {
 Ler a própria mídia recebida já é capacidade de qualquer cliente de WhatsApp
 (`downloadMediaMessage`, herdado da Baileys). A Celestia não acrescenta atalho
 para revelar a de terceiros.
+
+### 🙋 Nome e @username
+
+```ts
+await celestiaGetName(sock, '120363...@g.us')                  // assunto do grupo
+await celestiaGetName(sock, jid, { contacts })                 // nome salvo / pushName, senão @username, senão +número
+await celestiaFetchUsername(sock, '5511999999999@s.whatsapp.net') // 'ana' ou undefined
+```
+
+### 🧑‍🎤 Figurinha de avatar
+
+```ts
+await sock.sendMessage(jid, { sticker: { url: './fig.webp' }, isAvatar: true })
+```
+
+### 🗳️ Quem votou na enquete
+
+Já vem da Baileys: o voto chega decifrado no `messages.update` e o
+`getAggregateVotesInPollMessage` soma por opção.
+
+```ts
+import { getAggregateVotesInPollMessage } from 'celestia-baileys'
+
+sock.ev.on('messages.update', async updates => {
+	for (const { key, update } of updates) {
+		if (!update.pollUpdates) continue
+		const enquete = await pegarMensagemSalva(key) // a mensagem da enquete que você guardou ao enviar
+		const votos = getAggregateVotesInPollMessage({ message: enquete.message, pollUpdates: update.pollUpdates })
+		console.log(votos) // [{ name: 'Mondstadt', voters: ['55...@s.whatsapp.net'] }, ...]
+	}
+})
+```
 
 ### Mídia, enquete, reação
 

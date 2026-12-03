@@ -203,6 +203,8 @@ export type AnyMediaMessageContent = (
 	| ({
 			sticker: WAMediaUpload
 			isAnimated?: boolean
+			/** Celestia: marca como figurinha de avatar */
+			isAvatar?: boolean
 	  } & WithDimensions)
 	| ({
 			document: WAMediaUpload

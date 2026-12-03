@@ -219,3 +219,27 @@ describe('Celestia: detecção de visualização única', () => {
 		expect(celestiaViewOnceInfo({ key: { remoteJid: 'x' }, message: { conversation: 'oi' } }).isViewOnce).toBe(false)
 	})
 })
+
+import { celestiaGetName } from '../../Celestia/nomes'
+
+describe('Celestia: nome de exibição', () => {
+	const sockFalso = (username?: string) =>
+		({
+			groupMetadata: async () => ({ subject: 'Grupo da Resenha' }),
+			executeUSyncQuery: async () => ({ list: username ? [{ id: 'x', username }] : [{ id: 'x' }], sideList: [] })
+		}) as never
+
+	it('usa o assunto do grupo', async () => {
+		expect(await celestiaGetName(sockFalso(), '123@g.us')).toBe('Grupo da Resenha')
+	})
+
+	it('prefere o nome dos contatos, depois o @username, depois o número', async () => {
+		const jid = '5511999999999@s.whatsapp.net'
+		expect(await celestiaGetName(sockFalso('ana'), jid, { contacts: { [jid]: { notify: 'Ana Clara' } } })).toBe(
+			'Ana Clara'
+		)
+		expect(await celestiaGetName(sockFalso('ana'), jid)).toBe('@ana')
+		expect(await celestiaGetName(sockFalso(), jid)).toBe('+5511999999999')
+		expect(await celestiaGetName(sockFalso('ana'), jid, { fetchUsername: false })).toBe('+5511999999999')
+	})
+})

@@ -637,6 +637,11 @@ export const generateWAMessageContent = async (
 		m = await prepareWAMessageMedia(message, options)
 	}
 
+	if (hasOptionalProperty(message, 'isAvatar') && !!message.isAvatar && m.stickerMessage) {
+		// Celestia: figurinha de avatar
+		m.stickerMessage.isAvatar = true
+	}
+
 	if (hasOptionalProperty(message, 'viewOnce') && !!message.viewOnce) {
 		m = { viewOnceMessage: { message: m } }
 	}

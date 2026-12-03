@@ -1210,7 +1210,8 @@ export const makeMessagesSocket = (config: SocketConfig) => {
 		} else if (message.liveLocationMessage) {
 			return 'livelocation'
 		} else if (message.stickerMessage) {
-			return 'sticker'
+			// Celestia: figurinha de avatar usa outro mediatype
+			return message.stickerMessage.isAvatar ? 'avatar_sticker' : 'sticker'
 		} else if (message.stickerPackMessage) {
 			// Celestia: pacote de figurinhas nativo
 			return 'sticker_pack'
